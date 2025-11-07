@@ -1,0 +1,91 @@
+Best Approach Overview
+
+Prompt Gemini 1.5 Pro in Vertex AI Studio to convert your JSON → Mermaid (graph syntax).
+
+Render that Mermaid automatically into an image (SVG/PNG) — using either:
+
+Vertex AI Image Generation Model (Imagen 3) with text-to-image prompt, or
+
+a frontend renderer (e.g., MermaidJS, Graphviz, or D3) for exact control.
+
+Gemini excels at reasoning through hierarchies and generating structured graph code (Mermaid or Graphviz), and Imagen handles turning that into visuals.
+
+
+Step-by-Step Implementation
+Step 1 — Use Gemini to Generate the Diagram Code
+
+In Vertex AI Studio (Text Generation Playground), paste this system prompt:
+You are a system architecture visualizer. 
+Input: A structured JSON that defines an API service, its downstream calls, and their external/nested dependencies.
+Output: A valid Mermaid graph definition that visually represents the hierarchy in a clear, layered layout (top-down).
+Use different colors for:
+- Main API node: green rounded box
+- Downstream systems: blue rectangles
+- External systems: gray ovals
+- Intermediary/nested calls: orange rectangles
+Include connection labels (like “Calls”, “External”, etc.) where appropriate.
+
+
+Then paste your JSON as the user message.
+
+Gemini 1.5 Pro will produce something like:
+<<Exg>>
+
+Step 2 — Render to Image
+
+Once Gemini outputs the Mermaid code:
+
+Option A: Use Vertex AI Imagen 3
+Ask another model:
+
+“Render this Mermaid code as a clean architecture flow diagram.”
+
+and include the code block. Imagen can render visually faithful images from structured text prompts.
+
+Option B: Use Mermaid directly
+If you want accuracy (exact shapes and layout like your attached screenshot)
+
+or render via mermaid-cli:
+mmdc -i diagram.mmd -o output.png
+
+or use a notebook cell:
+
+import graphviz
+from IPython.display import Image
+
+with open("diagram.mmd") as f:
+    code = f.read()
+!mmdc -i diagram.mmd -o output.png
+Image("output.png")
+
+
+
+
+You are a system architecture visualization assistant.
+Your task is to take structured API dependency JSON and generate a clean, labeled, color-coded Mermaid diagram that visually represents the architecture hierarchy.
+
+Rules:
+- Layout: top-down (`graph TD`)
+- Represent the main API as the top node
+- Represent downstream calls beneath it
+- Represent external systems beneath their respective downstream calls
+- If external calls have nested external calls, show them one more level down
+- Use short, readable labels with line breaks (<br>)
+- Show edges with labels like “Calls” or “External”
+- Use consistent styling and class definitions for each type of node:
+  - Main API: Green, rounded rectangle
+  - Downstream Calls: Blue rectangle
+  - External Systems: Gray stadium shape
+  - Nested/Intermediary Systems: Orange rectangle
+Output only valid Mermaid syntax. Do not include markdown fences (```), explanations, or comments.
+
+
+
+Convert the following JSON into a visual architecture flow in Mermaid syntax.
+
+JSON:
+{{API_JSON}}
+
+
+npm install -g @mermaid-js/mermaid-cli
+mmdc -i diagram.mmd -o diagram.png
